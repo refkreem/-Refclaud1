@@ -1,6 +1,6 @@
 # مقاول Pro 2027 — دليل العمل للمساعد
 
-تطبيق ERP عربي RTL لمقاول تشطيبات مستشفيات: ملف HTML واحد مبني من `src/`، ومنشور على GitHub Pages من فرع `main` (https://refkreem.github.io/moqawel-pro-2027/). قاعدة البيانات Firebase (مشروع moqawel-claude، مجموعات `mp27_*`).
+تطبيق ERP عربي RTL لمقاول تشطيبات مستشفيات: ملف HTML واحد مبني من `src/`، ومنشور على GitHub Pages من فرع `main` (https://refkreem.github.io/-Refclaud1/). قاعدة البيانات Firebase (مشروع moqawel-claude، مجموعات `mp27_*`).
 
 ## الفصل عن التطبيق القديم
 - التطبيق القديم في مستودع `refaata` وبياناته `claude_v4_*`: لا يُعدَّل ولا يُكتب فيه من هنا أبدًا. الكتابة هنا في `mp27_*` فقط (`PFX` في core.js).
