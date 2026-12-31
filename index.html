@@ -6641,7 +6641,7 @@ function rvWk(d){if(!/^\d{4}-\d\d-\d\d/.test(d||''))return'';var x=new Date(Stri
 function rvWho(t){return String(t.by||'غير معروف').split('@')[0]}
 async function rvPull(say){if(!S.db||!isFin()||S.setup||S.rv.busy)return;S.rv.busy=1;try{var q=S.db.collection(COL.txs).where('status','==','pending'),r=await withTO(q.get()),M={},n=0;S.txs.forEach(function(t){M[t.id]=t});
   r.docs.forEach(function(d){var v=d.data();v.id=d.id;if(v.purged)return;var o=M[v.id];if(!o){S.txs.push(v);n++}else if(o.status==='pending'&&(v.updated||'')>(o.updated||''))Object.assign(o,v)});S.rv.at=Date.now();S.rv.err='';if(n)perfClear();
-  var a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName),open=$('modal').classList.contains('show');if((n||say)&&!open&&!(typing&&!say)&&['n_home','n_decide','n_rev'].indexOf(S.view)>=0)render();if(n)toast('وصلت '+n+' حركة جديدة تنتظر الاعتماد');else if(say)toast('لا جديد بعد آخر تحديث')}
+  var a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName),open=$('modal').classList.contains('show');if((n||say)&&!open&&!(typing&&!say)&&['n_home','n_decide','n_rev','home','review'].indexOf(S.view)>=0)render();if(n)toast('وصلت '+n+' حركة جديدة تنتظر الاعتماد');else if(say)toast('لا جديد بعد آخر تحديث')}
  catch(e){console.error('rv',e);S.rv.err=(e&&(e.code||e.message))||'خطأ';if(say){render();toast('تعذّر التحديث ← الاتصال أو الصلاحية ← حاول مرة أخرى')}}finally{S.rv.busy=0}}
 ACT.rvPull=function(){return rvPull(true)};
 setInterval(function(){if(!document.hidden&&S.db&&isFin()&&Date.now()-S.rv.at>110000)rvPull()},60000);
@@ -6676,7 +6676,7 @@ ACT.rvMove=async function(){var o=S.rv.old;if(!o||!o.L||!o.L.length||!isAdmin()|
 (function(){var _d=nfDecs;nfDecs=function(){var o=_d(),P=rvPend(),all=S.txs.filter(function(t){return t.status==='pending'}).length;if(P.length){o=o.filter(function(x){return!/^حركات تنتظر الاعتماد/.test(x[2])});var R=S.txs.filter(function(t){return t.status==='pending'&&P.indexOf(t)<0});if(R.length)o.unshift(['nfGo','n_decide','حركات أخرى تنتظر الاعتماد: '+R.length,nM(sum(R,sumTx))]);o.unshift(['nfGo','n_rev','مصروفات الموقع تنتظر مراجعتك: '+P.length,nM(sum(P,sumTx))])}return o};
  var _h=VIEWS.n_home;VIEWS.n_home=function(){return _h().replace('<div class="nhd"><h2>يحتاج قرارك</h2>','<div class="nhd"><h2>يحتاج قرارك</h2>'+nBtn('nfGo','n_rev','مصروفات الموقع'))};
  var _m=VIEWS.n_more;VIEWS.n_more=function(){var s=_m();return isFin()?s.replace('<div class="nkinds">','<div class="nkinds"><button data-a="nfGo" data-p="n_rev"><b>مصروفات الموقع</b><small>'+(rvPend().length?rvPend().length+' تنتظر المراجعة':'ما أرسله المهندسون')+'</small></button>'):s};
- var _r=render;render=function(){var x=_r.apply(this,arguments);if(S.db&&isFin()&&!S.setup&&['n_home','n_rev','n_decide'].indexOf(S.view)>=0&&Date.now()-S.rv.at>45000&&!S.rv.busy)setTimeout(function(){rvPull()},50);return x};
+ var _r=render;render=function(){var x=_r.apply(this,arguments);if(S.db&&isFin()&&!S.setup&&['n_home','n_rev','n_decide','home','review'].indexOf(S.view)>=0&&Date.now()-S.rv.at>45000&&!S.rv.busy)setTimeout(function(){rvPull()},50);return x};
  var c=document.createElement('style');c.textContent='.rvg h2 small{font-weight:400;font-size:14px;color:var(--nmu)}.rvc button.on{background:var(--ni);color:#fff}.rvo{border-top:1px solid var(--nl);margin-top:28px}';document.head.appendChild(c)})();
 /* ===== مسح المحمّل كليًا أو جزئيًا =====
    للمدير وحده. لا شيء محدد مسبقًا، وكل مسح يُحفظ في سجل المراجعة برقم واحد (S.trWhy) فيُسترجع كله بضغطة. */
@@ -6719,6 +6719,11 @@ ACT.uwBack=async function(w){if(!isAdmin()||S.uw.busy)return;S.uw.busy=1;try{var
  var _m=VIEWS.n_more;VIEWS.n_more=function(){var s=_m();return isAdmin()?s.replace('<h2>كل الشاشات القديمة</h2>','<p>'+nBtn('uwGo','','مسح ما تم تحميله')+'</p>$&'):s};
  var _l=VIEWS.n_load;VIEWS.n_load=function(){return _l()+(isAdmin()?'<h2>حمّلت ملفًا بالخطأ؟</h2><p>'+nBtn('uwGo','file','مسح ما تم تحميله')+'</p>':'')};
  var c=document.createElement('style');c.textContent='.uwbar{position:sticky;top:0;background:var(--nbg);z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 0;border-bottom:1px solid var(--nl)}.uwbar>div{flex:1 1 100%}.uwg{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border-bottom:1px solid var(--nl);padding:12px 0}.uwg>label,.uwl label{display:flex;gap:10px;align-items:flex-start;flex:1 1 240px;cursor:pointer}.uwg input[type=checkbox]{width:22px;height:22px;flex:none;margin:2px 0}.uwg small{color:var(--nmu)}.uwl{flex:1 1 100%;padding-inline-start:18px}.uwl label{padding:8px 0;border-top:1px solid var(--nl)}.uwl label>span:first-of-type{flex:1}';document.head.appendChild(c)})();
+/* ---------- نفس الشاشتين من الواجهة القديمة: الضغط يفتحهما في الواجهة الجديدة ---------- */
+ACT.nfOpen=function(v){try{localStorage.setItem('mp27Face','new')}catch(e){}if(S.scope)scClear(true);S.nf.on=1;if(v==='n_wipe')ACT.uwGo('');else go(v)};
+function uwTiles(){var n=rvPend().length,T=function(v,ic,t,d,b){return'<a class="tile" data-a="nfOpen" data-p="'+v+'"><span class="tic">'+ic+'</span><b>'+t+'</b><small>'+d+'</small>'+(b?'<span class="bdg">'+b+'</span>':'')+'</a>'};return hmSec('مصروفات الموقع',[T('n_rev','📥','مصروفات الموقع','ما أرسله المهندسون: مراجعة واعتماد',n||'')].concat(isAdmin()?[T('n_wipe','🗑️','مسح ما تم تحميله','كلي أو جزئي، مع استرجاع')]:[]))}
+(function(){var _h=VIEWS.home;VIEWS.home=function(){var s=_h.apply(this,arguments);if(!isFin())return s;var m='<div class="card" style="margin-bottom:12px"><h3>يومي</h3>';return s.indexOf(m)>=0?s.replace(m,uwTiles()+m):s};
+ var _r=VIEWS.review;if(_r)VIEWS.review=function(){return(isFin()?uwTiles():'')+_r.apply(this,arguments)}})();
 /* ===== لا تمرير أفقي على الكمبيوتر: الجدول الأعرض من الشاشة يُضغط، فإن لم يكفِ يتحول كل صف إلى بطاقة ===== */
 (function(){var st=document.createElement('style');st.textContent=
  '.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}'+
@@ -6826,7 +6831,7 @@ async function boot(){
  await start(makeLocalDb(),'تخزين محلي على هذا الجهاز (بدون اتصال بالسحابة)',te);
 }
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.db&&!$('modal').classList.contains('show')&&Date.now()-(S.lastLoad||0)>900000){S.lastLoad=Date.now();loadAll().then(render)}});
-var BUILD='20261231-0332';
+var BUILD='20261231-0347';
 (function(){var v=document.getElementById('ver');if(v)v.textContent='v '+BUILD})();
 async function checkUpdate(manual){try{if(window.__PREVIEW||!/^https?:/.test(location.protocol))return;var r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;var m=(await r.text()).match(/var BUILD='([^']+)'/);if(!m||m[1]===BUILD){if(manual)toast('أنت على آخر إصدار ('+BUILD+')');return}var k='upd_'+m[1],did=null;try{did=sessionStorage.getItem(k)}catch(e){}
  if(did&&!manual){toast('يوجد إصدار أحدث ('+m[1]+') — أغلق الصفحة وافتحها من جديد');return}
