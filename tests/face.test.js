@@ -40,5 +40,5 @@ await ev(()=>ACT.nfGo('n_items|p1'));T('المهندس بلا أسعار',await 
 const pe=await ev(async()=>{const c=projTotals('p1').cost;S.nf.k='site';S.nf.v={amt:'250',p:'p1',cat:'نقل',acc:'box'};S.view='n_entry';render();await ACT.nfSave();perfClear();const t=S.txs[S.txs.length-1];return[t.status,t.amount,projTotals('p1').cost===c]});T('مصروف المهندس معلّق بلا أثر',pe[0]==='pending'&&pe[1]===250&&pe[2],pe);
 await ev(()=>{S.user='a@x.com';S.role='admin';ACT.nfGo('n_decide')});await pg.locator('[data-a=txOk]').first().click();await w();T('الاعتماد يُدخله التكلفة',await ev(()=>S.txs[S.txs.length-1].status==='approved'));
 await ev(()=>{S.user='m@x.com';S.role='accountant';S.view='home';S.hist=[];render()});T('المحاسب يبدأ بالتسجيل',await ev(()=>S.view==='n_entry'&&/ماذا حدث/.test($('main').innerText)));
-await pg.locator('[data-a=nfFace][data-p=old]').first().click();await w();T('العودة للقديمة كما كانت',await ev(()=>!nfOn()&&S.view==='home'&&!document.body.classList.contains('nf')&&$('side').innerHTML.length>50));
+await ev(()=>ACT.nfGo('n_more'));await w();await pg.locator('[data-a=nfFace][data-p=old]').first().click();await w();T('العودة للقديمة كما كانت',await ev(()=>!nfOn()&&S.view==='home'&&!document.body.classList.contains('nf')&&$('side').innerHTML.length>50));
 console.log('نجح',ok,'فشل',bad);await b.close();process.exit(bad?1:0)})()
