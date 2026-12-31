@@ -1,5 +1,5 @@
 /* بند الأعمال: يظهر على كل حركة، ويُفلتر، ويجمع التكلفة، ولا يضيع عند التعديل. أسماء مبتكرة */
-const { chromium } = require('playwright'); let ok = 0, bad = 0; const T = (n, c, x) => { c ? ok++ : bad++; if (!c) console.log('✘', n, JSON.stringify(x)) };
+const bandOk = v => /دهانات/.test(v) && !/عمالة/.test(v); const { chromium } = require('playwright'); let ok = 0, bad = 0; const T = (n, c, x) => { c ? ok++ : bad++; if (!c) console.log('✘', n, JSON.stringify(x)) };
 (async () => {
   const b = await chromium.launch({ args: ['--no-sandbox'] }), pg = await b.newPage({ viewport: { width: +process.env.W || 390, height: 844 } }); pg.on('pageerror', e => { bad++; console.log('PAGEERR', e.message) }); pg.on('dialog', d => d.accept());
   await pg.route(/gstatic|cdnjs|googleapis|jsdelivr/, r => r.abort()); await pg.goto('file://' + process.cwd() + '/index.html'); await pg.waitForFunction(() => window.S && S.db && S.role);
@@ -23,5 +23,13 @@ const { chromium } = require('playwright'); let ok = 0, bad = 0; const T = (n, c
   await ev(() => { S.nf.k = 'site'; S.nf.v = { p: 'p1', amt: '60', cat: 'نقل مخلفات', acc: 'box' }; go('n_entry') }); await pg.fill('#nf_work', 'اعمال العزل'); await ev(() => ACT.nfSave()); await w(300); T('البند في التسجيل الجديد', await ev(() => S.txs.some(t => t.amount === 60 && t.work === 'اعمال العزل')));
   await ev(async () => { const t = S.txs.find(t => t.amount === 60), o = Object.assign({}, t); delete o.work; o.desc = 'معدّل'; await saveTx(o, t) }); T('التعديل من نموذج قديم لا يمسح البند', await ev(() => S.txs.some(t => t.desc === 'معدّل' && t.work === 'اعمال العزل')));
   await ev(() => { S.lf.exp = { band: 'دهانات' }; go('expenses') }); await w(); T('الشاشة القديمة: عمود وفلتر', await ev(() => /بنود الأعمال/.test($('main').innerText) && expAll().length === 3)); await ev(() => ACT.expClr()); T('مسح الفلاتر يشمل البند', await ev(() => !S.lf.exp.band));
+  /* إكمال الناقص: اقتراح من بنود المستخدم، ولا حفظ قبل الضغط */
+  await ev(() => { S.cfg.contractors = [{ id: 'c1', name: 'مقاول ألف', trade: '' }]; const x = (id, o) => S.txs.push(Object.assign({ id, status: 'approved', project_id: 'p1', date: '2026-12-23' }, o)); const sub = (n, a) => ({ type: 'sub', party_id: 'c1', gross: a, net: a, lines: [{ name: n, qty: 1, qty_prev: 0, price: a }] });
+    x('s1', { ...sub('أعمال مقاول باطن', 700), work: 'عمالة دهانات' }); x('s2', sub('أعمال مقاول باطن', 900)); x('e1', { type: 'expense', category: 'ضيافة وبوفيه', amount: 40, desc: 'شاي' }); x('u1', { type: 'purchase', supplier: '', total: 210, paid: 210, lines: [{ item: 'معجون دهانات', qty: 1, price: 210 }], desc: 'فاتورة 5' }); x('z1', { type: 'expense', category: 'أخرى', amount: 33, desc: 'شيء غير معروف' }); perfClear(); ACT.bndGo('p1') }); await w();
+  await pg.click('[data-a=bfGo]'); await w(); r = await ev(() => Object.fromEntries([...document.querySelectorAll('[data-bf-w]')].map(e => [e.getAttribute('data-bf-w'), e.value])));
+  T('الاقتراحات من بنود المستخدم، والمجهول فارغ', r.s2 === 'عمالة دهانات' && r.e1 === 'ضيافة' && bandOk(r.u1) && r.z1 === '' && Object.keys(r).length === 4, r); T('لا حفظ قبل الضغط', await ev(() => !S.txs.find(t => t.id === 's2').work));
+  if (process.env.SHOT) await pg.screenshot({ path: '/tmp/bf1.png' }); T('الإكمال بلا تمرير أفقي', await ev(() => document.documentElement.scrollWidth <= innerWidth));
+  await pg.fill('[data-bf-w=e1]', ''); await pg.fill('[data-bf-w=z1]', 'بند جديد'); const c0 = await ev(() => nfM(proj('p1')).cost); await pg.locator('[data-a=bfSave]').first().click(); await w(300);
+  T('الحفظ: المكتوب فقط، والجديد مقبول، والتكلفة ثابتة', await ev(c => { const g = i => S.txs.find(t => t.id === i).work || ''; return g('s2') === 'عمالة دهانات' && g('z1') === 'بند جديد' && g('e1') === '' && nfM(proj('p1')).cost === c && document.querySelectorAll('[data-bf-w]').length === 1 }, c0));
   console.log('نجح', ok, 'فشل', bad); await b.close(); process.exit(bad ? 1 : 0)
 })().catch(e => { console.error(e); process.exit(2) });
