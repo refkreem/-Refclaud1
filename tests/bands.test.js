@@ -31,5 +31,8 @@ const bandOk = v => /دهانات/.test(v) && !/عمالة/.test(v); const { chr
   if (process.env.SHOT) await pg.screenshot({ path: '/tmp/bf1.png' }); T('الإكمال بلا تمرير أفقي', await ev(() => document.documentElement.scrollWidth <= innerWidth));
   await pg.fill('[data-bf-w=e1]', ''); await pg.fill('[data-bf-w=z1]', 'بند جديد'); const c0 = await ev(() => nfM(proj('p1')).cost); await pg.locator('[data-a=bfSave]').first().click(); await w(300);
   T('الحفظ: المكتوب فقط، والجديد مقبول، والتكلفة ثابتة', await ev(c => { const g = i => S.txs.find(t => t.id === i).work || ''; return g('s2') === 'عمالة دهانات' && g('z1') === 'بند جديد' && g('e1') === '' && nfM(proj('p1')).cost === c && document.querySelectorAll('[data-bf-w]').length === 1 }, c0));
+  /* الفرق بين المصروفات والتكلفة مشروح ومتوازن */
+  await ev(() => { S.txs.push({ id: 'dep', type: 'expense', refund: 1, status: 'approved', project_id: 'p1', date: '2026-07-01', category: 'تأمين ابتدائي (مسترد)', amount: 4000, account_id: 'box' }); perfClear(); S.lf.exp = { project: 'p1' }; go('expenses') }); await w(); r = await ev(() => { const L = brgOf(proj('p1')), t = expAll().reduce((s, x) => s + expAmt(x), 0); return { t: $('exp_brg') && $('exp_brg').textContent, ok: Math.abs(t - L.t) < .01 && Math.abs(L.t - L.L.reduce((s, x) => s + x.v, 0) - L.c) < .01 } });
+  T('سطر المصروفات − التأمين = التكلفة', r.ok && /تأمينات تُسترد 4,000/.test(r.t), r); await ev(() => ACT.nfGo('n_project|p1')); T('والسطر نفسه في المشروع', await ev(() => !!$('n_brg')));
   console.log('نجح', ok, 'فشل', bad); await b.close(); process.exit(bad ? 1 : 0)
 })().catch(e => { console.error(e); process.exit(2) });
