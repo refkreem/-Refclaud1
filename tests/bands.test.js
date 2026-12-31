@@ -1,0 +1,27 @@
+/* بند الأعمال: يظهر على كل حركة، ويُفلتر، ويجمع التكلفة، ولا يضيع عند التعديل. أسماء مبتكرة */
+const { chromium } = require('playwright'); let ok = 0, bad = 0; const T = (n, c, x) => { c ? ok++ : bad++; if (!c) console.log('✘', n, JSON.stringify(x)) };
+(async () => {
+  const b = await chromium.launch({ args: ['--no-sandbox'] }), pg = await b.newPage({ viewport: { width: +process.env.W || 390, height: 844 } }); pg.on('pageerror', e => { bad++; console.log('PAGEERR', e.message) }); pg.on('dialog', d => d.accept());
+  await pg.route(/gstatic|cdnjs|googleapis|jsdelivr/, r => r.abort()); await pg.goto('file://' + process.cwd() + '/index.html'); await pg.waitForFunction(() => window.S && S.db && S.role);
+  const ev = (f, a) => pg.evaluate(f, a), w = (n = 200) => pg.waitForTimeout(n);
+  await ev(async () => { localStorage.setItem('mp27Face', 'new'); S.user = 'a@x.com'; S.role = 'admin'; S.cfg.roles = { 'a@x.com': 'admin' }; S.accounts = [{ id: 'box', name: 'الخزينة الرئيسية', kind: 'cash', opening: 90000 }];
+    S.projects = [{ id: 'p1', name: 'مبنى الاختبار', boq: [{ id: 'b1', name: 'دهانات بلاستيك', unit: 'م2', qty: 100, price: 100, group: 'أعمال دهانات' }] }, { id: 'p2', name: 'مبنى ثان', boq: [] }];
+    const L = [['التاريخ', 'النوع', 'التصنيف', 'من', 'الجهه', 'المشروع', 'بنود الاعمال', 'الوحده', 'الكميه', 'تفاصيل البند', 'قيمه الدفعات المستخلصات', 'المبلغ المنصرف'], ['1/6/2026', 'مشتريات', 'شراء خامات', 'الخزينة الرئيسية', '', 'مبنى الاختبار', 'اعمال الدهانات', '', '', 'معجون', '', 1000], ['2/6/2026', 'مشتريات', 'شراء خامات', 'الخزينة الرئيسية', '', 'مبنى الاختبار', 'أعمال دهانات', '', '', 'بلاستيك', '', 500], ['3/6/2026', 'عمالة', 'أجور عمالة', 'الخزينة الرئيسية', '', 'مبنى الاختبار', 'عمالة دهانات', '', '', 'يومية', '', 300], ['4/6/2026', 'مصروف غير مباشر', 'إكراميات', 'الخزينة الرئيسية', '', 'مبنى الاختبار', 'ضيافة', '', '', 'شاي', '', 80], ['5/6/2026', 'مصروف غير مباشر', 'إكراميات', 'الخزينة الرئيسية', '', 'مبنى الاختبار', '', '', '', 'بدون بند', '', 20]];
+    go('ledimp'); $('led_ta').value = L.map(r => r.join('\t')).join('\n'); ACT.ledRead(); await ACT.ledGo(); perfClear() }); await w(500);
+  T('الشيت حُمّل وبنوده محفوظة', await ev(() => S.txs.length === 5 && S.txs.filter(t => t.work).length === 4), await ev(() => S.txs.map(t => [t.type, t.work])));
+  let r = await ev(() => ({ L: bndCost('p1'), c: nfM(proj('p1')).cost })); const g = Object.fromEntries(r.L.map(x => [x.k, x.v]));
+  T('الإملاء المختلف سطر واحد، والمجموع = تكلفة المشروع', r.L.length === 4 && r.L[0].v === 1500 && r.L.reduce((s, x) => s + x.v, 0) === r.c && r.c === 1900, r);
+  await ev(() => ACT.nfGo('n_ptx|p1')); T('البند ظاهر على الحركات', await ev(() => /البند: ضيافة/.test($('main').innerText) && document.querySelectorAll('.bnt').length === 5));
+  await pg.fill('#nf_tb', 'دهانات'); await pg.press('#nf_tb', 'Enter'); await pg.locator('#nf_tb').blur(); await w(); T('فلتر البند وتكلفته', await ev(() => document.querySelectorAll('#main .bnt').length === 3 && /1,800/.test(document.querySelector('.bntot').innerText)), await ev(() => $('main').innerText.slice(0, 500)));
+  if (process.env.SHOT) await pg.screenshot({ path: '/tmp/bn1.png' });
+  await pg.click('[data-a=bndClr]'); await pg.fill('#nf_tb', 'بلا بند'); await pg.locator('#nf_tb').blur(); await w(); T('فلتر «بلا بند»', await ev(() => document.querySelectorAll('#main .bnt').length === 1));
+  await pg.click('.bnt'); await pg.fill('#bnd_w', 'نقل'); const am = await ev(() => JSON.stringify([accStats(acc('box')).bal, nfM(proj('p1')).cost])); await ev(() => { const L = [...document.querySelectorAll('button')].filter(b => /^\s*حفظ/.test(b.textContent) && b.offsetParent); L[L.length - 1].click() }); await w(400);
+  T('كتابة البند لا تغيّر المبالغ', await ev(a => S.txs.filter(t => t.work === 'نقل').length === 1 && JSON.stringify([accStats(acc('box')).bal, nfM(proj('p1')).cost]) === a, am));
+  await ev(() => ACT.nfGo('n_project|p1')); T('الفلتر لا يبقى', await ev(() => !S.nf.tb)); await pg.click('[data-a=bndGo]'); await w(); await pg.fill('#bnd_q', 'دهان'); await w(); T('شاشة البنود: بحث فوري', await ev(() => document.querySelectorAll('.bnr').length === 2 && /1,800/.test(document.querySelector('.bntot').innerText)));
+  if (process.env.SHOT) await pg.screenshot({ path: '/tmp/bn2.png' }); T('بلا تمرير أفقي', await ev(() => document.documentElement.scrollWidth <= innerWidth));
+  await pg.locator('.bnr').first().click(); await w(); T('الضغط على البند يفتح حركاته', await ev(() => S.view === 'n_ptx' && document.querySelectorAll('.bnt').length === 2));
+  await ev(() => { S.nf.k = 'site'; S.nf.v = { p: 'p1', amt: '60', cat: 'نقل مخلفات', acc: 'box' }; go('n_entry') }); await pg.fill('#nf_work', 'اعمال العزل'); await ev(() => ACT.nfSave()); await w(300); T('البند في التسجيل الجديد', await ev(() => S.txs.some(t => t.amount === 60 && t.work === 'اعمال العزل')));
+  await ev(async () => { const t = S.txs.find(t => t.amount === 60), o = Object.assign({}, t); delete o.work; o.desc = 'معدّل'; await saveTx(o, t) }); T('التعديل من نموذج قديم لا يمسح البند', await ev(() => S.txs.some(t => t.desc === 'معدّل' && t.work === 'اعمال العزل')));
+  await ev(() => { S.lf.exp = { band: 'دهانات' }; go('expenses') }); await w(); T('الشاشة القديمة: عمود وفلتر', await ev(() => /بنود الأعمال/.test($('main').innerText) && expAll().length === 3)); await ev(() => ACT.expClr()); T('مسح الفلاتر يشمل البند', await ev(() => !S.lf.exp.band));
+  console.log('نجح', ok, 'فشل', bad); await b.close(); process.exit(bad ? 1 : 0)
+})().catch(e => { console.error(e); process.exit(2) });
