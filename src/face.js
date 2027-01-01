@@ -231,7 +231,7 @@ document.addEventListener('click',function(e){var r=$('nfres');if(!r||!r.innerHT
 document.addEventListener('keydown',function(e){if(e.target&&e.target.id==='nfq'){if(e.key==='Enter'){var b=document.querySelector('#nfres button');if(b)b.click()}else if(e.key==='Escape'){$('nfres').innerHTML='';e.target.value=''}}});
 
 (function(){var s=document.createElement('style');s.textContent=`
-body.nf{--nb:#a9d6ee;--ni:#0c3550;--nmu:#436579;--nl:#bfdcec;--ns:#dbeef9;--nbl:#0a69a1;--nh:#b8123f;--nbg:#eaf6fd;--nc:#fff}
+body.nf{--nb:#6db4dc;--ni:#0c3550;--nmu:#436579;--nl:#bfdcec;--ns:#dbeef9;--nbl:#0a69a1;--nh:#b8123f;--nbg:#eaf6fd;--nc:#fff}
 body.nf{background:var(--nbg)}body.nf #side,body.nf .burger,body.nf .hubtabs,body.nf #backBtn,body.nf #navpad{display:none!important}body.nf .top{background:var(--nb);position:static}body.nf main{max-width:1160px;margin-inline:auto;width:100%;padding:16px max(14px,2vw) 90px}
 #nfbar{position:sticky;top:0;z-index:31;background:var(--nb,#a9d6ee);color:var(--ni)}.nf-in{max-width:1160px;margin-inline:auto;padding:6px max(14px,2vw);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 #nfnav{display:flex;gap:4px}#nfnav button{border:0;background:none;color:var(--ni);font-weight:700;padding:9px 13px;border-radius:9px;min-height:44px;cursor:pointer}#nfnav button:hover{background:rgba(255,255,255,.45)}#nfnav button[aria-current]{background:#fff;color:var(--nbl)}
